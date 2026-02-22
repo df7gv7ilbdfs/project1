@@ -1,0 +1,9 @@
+This project is going to use book.json to list book information as a library website.
+
+For this milestone, I added some api to list all book information.
+
+In future, I decided to use get api to sort books. I'll use post api to add book information and delete book from library. I will implemented 200, 201, 204, 400, 404 status code to check errors.
+
+I will add some algorithm I learned before to return listed and calculated results.
+
+I'm going to borrow some codes from my previous homework and class examples. They are good refereence and give me good start.
