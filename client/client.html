@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Books API Client</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+    <header>
+        <h1>Books</h1>
+    </header>
+
+    <nav aria-label="Primary">
+        <ul style="display:flex; gap:1rem; list-style:none; margin:0; padding:0;">
+            <li><a href="/">Home</a></li>
+            <li><a href="/docs.html">API Docs</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section class="card">
+            <h2>LIST BOOK TITLES</h2>
+            <form id="list-book-titles">
+                <button type="submit">Fetch</button>
+            </form>
+            <pre id="book-titles"></pre>
+        </section>
+
+        <section class="card">
+            <h2>FIND BOOK</h2>
+            <form id="find-book">
+                <label>Title <input name="title" /></label>
+                <button type="submit">Fetch</button>
+            </form>
+            <pre id="book"></pre>
+        </section>
+
+        <section class="card">
+            <h2>AUTHORS</h2>
+            <form id="authors">
+                <button type="submit">Fetch</button>
+            </form>
+            <pre id="authors-result"></pre>
+        </section>
+
+        <section class="card">
+            <h2>BOOKS</h2>
+            <form id="books">
+                <button type="submit">Fetch</button>
+            </form>
+            <pre id="books-result"></pre>
+        </section>
+
+        <section class="card">
+            <h2>DATA</h2>
+            <form id="data">
+                <label>Key <input name="key" /></label>
+                <button type="submit">Fetch</button>
+            </form>
+            <pre id="data-result"></pre>
+        </section>
+
+        <!-- SEARCH SECTION -->
+        <section class="card">
+            <h2>SEARCH BOOKS</h2>
+            <form id="searchForm">
+                <label>Country <input name="country" /></label>
+                <label>Year <input name="year" type="number" /></label>
+                <button type="submit">Fetch</button>
+            </form>
+            <pre id="results"></pre>
+        </section>
+
+        <section class="card">
+            <h2>Add Book</h2>
+            <form id="addForm">
+                <label>Title* <input name="title" required /></label>
+                <label>Author* <input name="author" required /></label>
+                <label>Country* <input name="country" required /></label>
+                <label>Language* <input name="language" required /></label>
+                <label>Link <input name="link" /></label>
+                <label>Pages* <input name="pages" type="number" required /></label>
+                <label>Year* <input name="year" type="number" required /></label>
+                <label>Genres (comma separated)
+                    <input name="genres" />
+                </label>
+
+                <label>
+                    Send as:
+                    <select name="format">
+                        <option value="json">JSON</option>
+                        <option value="form">x-www-form-urlencoded</option>
+                    </select>
+                </label>
+
+                <button type="submit">Create</button>
+            </form>
+            <pre id="addResult"></pre>
+        </section>
+
+        <section class="card">
+            <h2>Delete Book</h2>
+            <form id="delete-book">
+                <label>Title <input name="title" /></label>
+                <label>
+                    Send as:
+                    <select name="format">
+                        <option value="json">JSON</option>
+                        <option value="form">x-www-form-urlencoded</option>
+                    </select>
+                </label>
+
+                <button type="submit">DELETE</button>
+            </form>
+            <pre id="delete-book-result"></pre>
+        </section>
+    </main>
+
+    <script>
+        function formToQueryString(formData) {
+            const params = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                if (value !== '') {
+                    params.append(key, value);
+                }
+            }
+            return params.toString();
+        }
+
+        function formToJSON(formData) {
+            const obj = {};
+            for (const [key, value] of formData.entries()) {
+                if (value !== '') {
+                    obj[key] = value;
+                }
+            }
+            return obj;
+        }
+
+        async function handleFetch(url, options) {
+            const response = await fetch(url, options);
+            const text = await response.text();
+
+            let data;
+            try {
+                data = text ? JSON.parse(text) : null;
+            } catch {
+                data = text;
+            }
+
+            return {
+                status: response.status,
+                ok: response.ok,
+                data
+            };
+        }
+
+        document.getElementById("list-book-titles").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const result = await handleFetch("/api/book-titles", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                }
+            });
+
+            document.getElementById("book-titles").textContent = JSON.stringify(result, null, 2);
+        });
+
+        document.getElementById("authors").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const result = await handleFetch("/api/authors", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                }
+            });
+
+            document.getElementById("authors-result").textContent = JSON.stringify(result, null, 2);
+        });
+
+        document.getElementById("find-book").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+
+            const result = await handleFetch(`/api/book?title=${formData.get("title")}`, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                }
+            });
+
+            document.getElementById("book").textContent = JSON.stringify(result, null, 2);
+        });
+
+        document.getElementById("books").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const result = await handleFetch("/api/books", {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                }
+            });
+
+            document.getElementById("books-result").textContent = JSON.stringify(result, null, 2);
+        });
+
+        document.getElementById("data").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+
+            const result = await handleFetch(`/api/data?key=${formData.get("key")}`, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json",
+                }
+            });
+
+            document.getElementById("data-result").textContent = JSON.stringify(result, null, 2);
+        });
+
+        // SEARCH BOOKS
+        document.getElementById("searchForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const query = formToQueryString(formData);
+
+            const url = query ? "/api/books?" + query : "/api/books";
+
+            const result = await handleFetch(url, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                }
+            });
+
+            document.getElementById("results").textContent = JSON.stringify(result, null, 2);
+        });
+
+        // ADD BOOK
+        document.getElementById("addForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const format = formData.get("format");
+            formData.delete("format");
+
+            let body;
+            let contentType;
+
+            if (format === "form") {
+                contentType = "application/x-www-form-urlencoded";
+                body = formToQueryString(formData);
+            } else {
+                contentType = "application/json";
+                body = JSON.stringify(formToJSON(formData));
+            }
+
+            const result = await handleFetch("/api/books", {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": contentType
+                },
+                body
+            });
+
+            document.getElementById("addResult").textContent = JSON.stringify(result, null, 2);
+        });
+
+        // DELETE BOOK
+        document.getElementById("delete-book").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const title = formData.get("title");
+            const format = formData.get("format");
+
+            formData.delete("format");
+
+            let body;
+            let contentType;
+
+            if (format === "form") {
+                contentType = "application/x-www-form-urlencoded";
+                body = formToQueryString(formData);
+            } else {
+                contentType = "application/json";
+                body = JSON.stringify(formToJSON(formData));
+            }
+
+            const result = await handleFetch("/api/deletebook", {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": contentType
+                },
+                body
+            });
+
+            document.getElementById("delete-book-result").textContent = JSON.stringify(result, null, 2);
+        });
+    </script>
+</body>
+
+</html>

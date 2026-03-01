@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>API Docs</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <header>
+    <h1>Books API Documentation</h1>
+  </header>
+
+  <nav aria-label="Primary">
+    <ul style="display:flex; gap:1rem; list-style:none; margin:0; padding:0;">
+      <li><a href="/">Home</a></li>
+      <li><a href="/docs.html">API Docs</a></li>
+    </ul>
+  </nav>
+
+  <main class="card">
+    <p>All endpoints default to <code>application/json</code>. Use <code>Accept: application/json</code>.</p>
+
+    <h2>GET /api/book-titles</h2>
+    <h4>get all book titles stored in library</h4>
+    <p><b>Methods:</b> GET, HEAD</p>
+    <p><b>Returns:</b> <code>{ books: string[] }</code></p>
+    <pre>
+fetch('/api/book-titles', {
+  headers: { Accept: 'application/json' }
+});</pre>
+
+    <h2>GET /api/book</h2>
+    <h4>get book data by its title</h4>
+    <p><b>Methods:</b> GET, HEAD</p>
+    <p><b>Query Params (required):</b></p>
+    <ul>
+      <li><code>title</code> (string, required)</li>
+    </ul>
+    <p><b>Returns:</b> <code>Book</code> or <code>{ message: error string }</code></p>
+    <pre>fetch('/api/book&title=123123', { headers: { Accept: 'application/json' } });</pre>
+
+    <h2>GET /api/books</h2>
+    <h4>search books matched query parameters</h4>
+    <p><b>Methods:</b> GET, HEAD</p>
+    <p><b>Query Params (optional):</b></p>
+    <p><b>Returns:</b> <code>{ books: Book[] }</code></p>
+    <pre>fetch('/api/books&title=123123&year=2000', { headers: { Accept: 'application/json' } });</pre>
+
+    <h2>GET /api/authors</h2>
+    <h4>get all authors for all books</h4>
+    <p><b>Methods:</b> GET, HEAD</p>
+    <p><b>Returns:</b> <code>{ authors: string[] }</code></p>
+
+    <h2>GET /api/data</h2>
+    <h4>get all book data by data key</h4>
+    <p><b>Methods:</b> GET, HEAD</p>
+    <p><b>Query Params (required):</b></p>
+    <ul>
+      <li><code>key</code> (string, required)</li>
+    </ul>
+    <p><b>Returns:</b> <code>{ books: Book[] }</code></p>
+    <pre>fetch('/api/data&key=author', { headers: { Accept: 'application/json' } });</pre>
+
+    <h2>POST /api/books</h2>
+    <h4>add a new book</h4>
+    <p><b>Methods:</b> POST</p>
+    <p><b>Body Params (required):</b></p>
+    <ul>
+      <li><code>title</code> (string, required)</li>
+      <li><code>author</code> (string, required)</li>
+      <li><code>country</code> (string, required)</li>
+      <li><code>language</code> (string, required)</li>
+      <li><code>pages</code> (number, required)</li>
+      <li><code>year</code> (number, required)</li>
+      <li><code>genres</code> (string comma list OR string[], optional)</li>
+      <li><code>link</code> (string, optional)</li>
+    </ul>
+    <p><b>Content-Types supported:</b> <code>application/json</code>, <code>application/x-www-form-urlencoded</code></p>
+    <p><b>Returns:</b> created <code>Book</code> (201)</p>
+    <pre>
+fetch('/api/books', {
+  method: 'POST',
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    title:'New Book', author:'Me', country:'USA', language:'English',
+    pages:123, year:2024, genres:['Fiction'], link:''
+  })
+});</pre>
+
+    <h2>POST /api/deletebook</h2>
+    <h4>remove a book</h4>
+    <p><b>Methods:</b> POST</p>
+    <p><b>Body Params (required):</b></p>
+    <ul>
+      <li><code>title</code> (string, required)</li>
+    </ul>
+    <p><b>Return:</b> book been removed (201)</p>
+    <p><b>Return:</b> no book found (204)</p>
+  </main>
+</body>
+
+</html>
